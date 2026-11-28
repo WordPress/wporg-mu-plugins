@@ -88,7 +88,7 @@ $container_class = 'global-footer';
 		<li><a href="https://wordpressfoundation.org/donate/"><?php echo esc_html_x( 'Donate ↗', 'Menu item title', 'wporg' ); ?></a></li>
 		<!-- /wp:list-item -->
 		<!-- wp:list-item -->
-		<li><a href="https://mercantile.wordpress.org/?utm_source=wordpress.org&amp;utm_medium=footer&amp;utm_campaign=global-nav"><?php echo esc_html_x( 'Merch ↗', 'Menu item title', 'wporg' ); ?></a></li>
+		<li><a href="https://mercantile.wordpress.org/?utm_source=wordpress.org&amp;utm_medium=footer&amp;utm_campaign=global-nav"><?php echo esc_html_x( 'Store ↗', 'Menu item title', 'wporg' ); ?></a></li>
 		<!-- /wp:list-item -->
 	</ul>
 	<!-- /wp:list -->
