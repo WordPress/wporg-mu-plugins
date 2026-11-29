@@ -665,7 +665,7 @@ function get_global_menu_items() {
 			),
 		),
 		array(
-			'title' => esc_html_x( 'Store ↗︎', 'Menu item title', 'wporg' ),
+			'title' => esc_html_x( 'Merch ↗︎', 'Menu item title', 'wporg' ),
 			'url'   => 'https://mercantile.wordpress.org/?utm_source=wordpress.org&utm_medium=header&utm_campaign=global-nav',
 			'type'  => 'custom',
 		),
