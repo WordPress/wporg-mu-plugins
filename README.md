@@ -22,7 +22,7 @@ Use Node.js 24 (`nvm use`) and run `npm run setup:tools` to install dependencies
 
 ### End-to-end tests
 
-The Playwright tests in `e2e/` run against the wp-env development site (http://localhost:8888). Build the blocks, start the environment with `npm run wp-env start`, install the browser once with `npx playwright install chromium`, then run `npm run test:e2e`.
+The Playwright tests in `e2e/` run against the wp-env development site (http://localhost:8888). Build the blocks, start the environment with `npm run wp-env start`, then run `npm run test:e2e`, which downloads the test browser first if it’s missing.
 
 ### PHP coding standards
 
