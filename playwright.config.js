@@ -11,4 +11,9 @@ const baseConfig = require( '@wordpress/scripts/config/playwright.config.js' );
 module.exports = defineConfig( {
 	...baseConfig,
 	testDir: './e2e',
+	use: {
+		...baseConfig.use,
+		// Test with animations by default, as most visitors see them; tests opt into reduced motion.
+		contextOptions: { ...baseConfig.use.contextOptions, reducedMotion: 'no-preference' },
+	},
 } );
