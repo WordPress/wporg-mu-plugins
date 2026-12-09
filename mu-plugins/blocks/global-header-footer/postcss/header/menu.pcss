@@ -319,6 +319,7 @@
 
 	& .wp-block-navigation__responsive-container.is-menu-open {
 		top: calc(var(--wp-global-header-height, 0px) + var(--wp-admin--admin-bar--height, 0px));
+		transform: translateY(0); /* Anchors the fixed close button, which core's fade-in skips under reduced motion. */
 
 		@media (--tablet) {
 			position: absolute;
