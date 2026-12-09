@@ -20,6 +20,10 @@ Use Node.js 24 (`nvm use`) and run `npm run setup:tools` to install dependencies
 * `npm run start` during development, only builds `style.css`
 * `npm run build` before commit/sync/deploy, builds `style.css` and `style-rtl.css`.
 
+### End-to-end tests
+
+The Playwright tests in `e2e/` run against the wp-env development site (http://localhost:8888). Build the blocks, start the environment with `npm run wp-env start`, install the browser once with `npx playwright install chromium`, then run `npm run test:e2e`.
+
 ### PHP coding standards
 
 Run `composer install` to install the lint tools. `composer run lint` reports PHP

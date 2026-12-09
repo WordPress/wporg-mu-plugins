@@ -12,6 +12,7 @@
 		"url": "https://github.com/WordPress/wporg-mu-plugins/issues"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.63.0",
 		"@wordpress/browserslist-config": "5.34.0",
 		"@wordpress/env": "11.15.0",
 		"@wordpress/scripts": "35.0.0",
@@ -43,7 +44,8 @@
 		"setup:tools": "npm install && composer install",
 		"update:tools": "composer update",
 		"wp-env": "wp-env",
-		"test:php": "wp-env run tests-cli --env-cwd=/var/www/html/ ./vendor/bin/phpunit"
+		"test:php": "wp-env run tests-cli --env-cwd=/var/www/html/ ./vendor/bin/phpunit",
+		"test:e2e": "playwright test"
 	},
 	"rtlcssConfig": {},
 	"dependencies": {
