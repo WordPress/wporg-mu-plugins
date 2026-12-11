@@ -1,9 +1,4 @@
 /**
- * External dependencies
- */
-import classnames from 'classnames';
-
-/**
  * WordPress dependencies
  */
 import {
@@ -16,10 +11,7 @@ import {
 export default function Edit( { attributes, setAttributes } ) {
 	const { content, align } = attributes;
 
-	const blockProps = useBlockProps( {
-		className: classnames( {
-			[ `has-text-align-${ align }` ]: align,
-		} ),
+className: align ? `has-text-align-${ align }` : '',
 	} );
 
 	return (
