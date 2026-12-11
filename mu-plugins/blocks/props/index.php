@@ -1,7 +1,7 @@
 <?php
 /**
- * Block Name: Notice Block
- * Description: Add a color-coded notice to your post.
+ * Block Name: Props Block
+ * Description: Tag wp.org users so they receive props for helping.
  */
 
 namespace WordPressdotorg\MU_Plugins\Props;
@@ -21,13 +21,21 @@ function init() {
 }
 
 /**
- * Handles syncing the props to WordPress.org when publishing/updating a post with the props block in it
+ * Handles syncing the props to WordPress.org when publishing/updating a post with the props block in it.
  *
  * @param int      $post_id The post id that is saved.
- * @param \WP_Post $post The post object with the new data.
+ * @param \WP_Post $post    The post object with the new data.
  */
 function handle_save_post( $post_id, $post ) {
-	if ( 'publish' !== $post->post_status ) {
+	if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+
+	if ( ! $post instanceof \WP_Post || 'publish' !== $post->post_status ) {
+		return;
+	}
+
+	if ( ! function_exists( 'WordPressdotorg\Profiles\add_activity' ) ) {
 		return;
 	}
 
@@ -36,48 +44,66 @@ function handle_save_post( $post_id, $post ) {
 	}
 
 	$existing_handled_props = get_post_meta( $post_id, '_wporg_props', true );
-	if ( empty( $existing_handled_props ) ) {
+	if ( ! is_array( $existing_handled_props ) ) {
 		$existing_handled_props = array();
 	}
 
-	$props_blocks = search_props_block( parse_blocks( $post->post_content ) );
-
+	$props_blocks    = search_props_block( parse_blocks( $post->post_content ) );
 	$props_to_handle = array();
+
 	foreach ( $props_blocks as $block ) {
-		$props           = parse_props( $block['innerHTML'] );
+		$block_html      = render_block( $block );
+		$props           = parse_props( $block_html );
 		$props_to_handle = array_merge( $props_to_handle, $props );
 	}
 
-	// TODO: does not remove props.
+	$props_to_handle = array_values( array_unique( array_filter( $props_to_handle ) ) );
+
+	// Intentionally keep previously awarded props even if removed from later post edits.
 	$new_props  = array_diff( $props_to_handle, $existing_handled_props );
 	$post_link  = get_permalink( $post_id );
 	$post_title = get_the_title( $post_id );
+
 	foreach ( $new_props as $prop_user ) {
-		WordPressdotorg\Profiles\add_activity(
+		if ( ! get_user_by( 'login', $prop_user ) ) {
+			continue;
+		}
+
+		\WordPressdotorg\Profiles\add_activity(
 			/* translators: link to post the user has received props in */
 			sprintf( __( 'Received props in %s', 'wporg' ), '<a href="' . esc_url( $post_link ) . '">' . esc_html( $post_title ) . '</a>' ),
-			'', // TODO: which type?
+			'',
 			$prop_user
 		);
 	}
 
-	$handled_props = array_unique( array_merge( $existing_handled_props, $new_props ) );
+	$handled_props = array_values( array_unique( array_merge( $existing_handled_props, $new_props ) ) );
 	update_post_meta( $post_id, '_wporg_props', $handled_props );
 }
 
 /**
- * Search for top-level and nested props blocks in an array of blocks
+ * Search for top-level and nested props blocks in an array of blocks.
  *
- * @param mixed $blocks An array of blocks to search in (eg from parse_blocks or nested innerBlocks).
+ * @param array $blocks An array of blocks to search in (eg from parse_blocks or nested innerBlocks).
  * @return array All found blocks of the props blockType.
  */
 function search_props_block( $blocks ) {
 	$props_blocks = array();
+
+	if ( ! is_array( $blocks ) ) {
+		return $props_blocks;
+	}
+
 	foreach ( $blocks as $block ) {
-		if ( 'wporg/props' === $block['blockName'] ) {
+		if ( ! is_array( $block ) ) {
+			continue;
+		}
+
+		if ( isset( $block['blockName'] ) && 'wporg/props' === $block['blockName'] ) {
 			$props_blocks[] = $block;
 			continue;
 		}
+
 		if ( ! empty( $block['innerBlocks'] ) ) {
 			$nested_blocks = search_props_block( $block['innerBlocks'] );
 			$props_blocks  = array_merge( $props_blocks, $nested_blocks );
@@ -88,19 +114,29 @@ function search_props_block( $blocks ) {
 }
 
 /**
- * Parses props (=user mentions) from the HTML block content
+ * Parses props (=user mentions) from the HTML block content.
  *
- * Regex for parsing taken from bbPress: bbp_find_mentions
+ * Regex for parsing taken from bbPress: bbp_find_mentions.
  *
- * @param string $block_content The innerHTML from the block.
+ * @param string $block_content The rendered HTML from the block.
  * @return string[]
  */
 function parse_props( $block_content ) {
-	if ( function_exists( 'bbp_find_mentions' ) ) {
-		return bbp_find_mentions( $block_content );
+	if ( ! is_string( $block_content ) || '' === $block_content ) {
+		return array();
 	}
-	$pattern = '/[@]+([A-Za-z0-9-_\.@]+)\b/';
-	preg_match_all( $pattern, $block_content, $usernames );
-	$usernames = array_unique( $usernames[1] );
-	return $usernames;
+
+	if ( function_exists( 'bbp_find_mentions' ) ) {
+		$mentions = bbp_find_mentions( $block_content );
+		return is_array( $mentions ) ? array_values( array_unique( $mentions ) ) : array();
+	}
+
+	$pattern = '/(?<![A-Za-z0-9-_\.@])@([A-Za-z0-9-_]+)\b/';
+	preg_match_all( $pattern, wp_strip_all_tags( $block_content ), $usernames );
+
+	if ( empty( $usernames[1] ) ) {
+		return array();
+	}
+
+	return array_values( array_unique( $usernames[1] ) );
 }
