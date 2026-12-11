@@ -9,7 +9,7 @@
 	"description": "Tag wp.org users so they receive props for helping.",
 	"supports": {
 		"anchor": true,
-		"className": false,
+		"className": true,
 		"color": {
 			"gradients": true,
 			"link": true,
