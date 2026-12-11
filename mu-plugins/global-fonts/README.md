@@ -7,6 +7,8 @@ Sources:
 - [Inter](https://github.com/rsms/inter), compressed and subsetted to woff2 with [glyphhanger](https://github.com/zachleat/glyphhanger)
 - [EB Garamond](https://fonts.google.com/specimen/EB+Garamond), compressed and subsetted to woff2 with [glyphhanger](https://github.com/zachleat/glyphhanger)
 - [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono), compressed and subsetted to woff2 with [glyphhanger](https://github.com/zachleat/glyphhanger)
+- [Noto Kufi Arabic](https://github.com/notofonts/NotoKufiArabic)
+- [Noto Serif CJK](https://github.com/notofonts/noto-cjk/)
 
 ## How to use:
 
@@ -20,6 +22,12 @@ wp_register_style(
 	$css_version
 );
 ```
+
+### Noto Serif JP, KR, and SC
+
+These stylesheets are large, so they aren't part of `style.css`. `wporg-global-fonts` depends on the matching handle only for its locale: `wporg-global-fonts-noto-serif-jp` (`ja`), `-kr` (`ko_KR`) and `-sc` (`zh_CN`). To use one elsewhere, enqueue its handle directly.
+
+### Preloading
 
 If you wish to have one (or more) font subsets preloaded automatically, you can call the global function `global_fonts_preload()`.
 

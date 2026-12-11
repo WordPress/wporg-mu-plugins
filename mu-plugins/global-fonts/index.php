@@ -7,7 +7,7 @@
 namespace WordPressdotorg\MU_Plugins\Global_Fonts;
 
 // Include helper functions that exist in global-scope.
-include __DIR__ . '/helper-functions.php';
+require __DIR__ . '/helper-functions.php';
 
 add_filter( 'init', __NAMESPACE__ . '\register_style', 1 );
 add_filter( 'block_editor_settings_all', __NAMESPACE__ . '\relative_to_absolute_urls' );
@@ -15,10 +15,52 @@ add_filter( 'wp_preload_resources', __NAMESPACE__ . '\maybe_preload_font' );
 
 /**
  * Register stylesheet with font-family declarations.
+ *
+ * The Noto Serif CJK stylesheets are only a dependency for the locale that uses them.
  */
 function register_style() {
+	foreach ( get_locale_stylesheets() as $stylesheet ) {
+		wp_register_style(
+			$stylesheet['handle'],
+			plugins_url( $stylesheet['path'], __FILE__ ),
+			array(),
+			filemtime( __DIR__ . '/' . $stylesheet['path'] )
+		);
+	}
+
+	$stylesheet   = get_locale_stylesheets()[ get_locale() ] ?? false;
+	$dependencies = $stylesheet ? array( $stylesheet['handle'] ) : array();
+
 	$version = filemtime( __DIR__ . '/style.css' );
-	wp_register_style( 'wporg-global-fonts', get_font_stylesheet_url(), array(), $version );
+	wp_register_style( 'wporg-global-fonts', get_font_stylesheet_url(), $dependencies, $version );
+}
+
+/**
+ * Get the font stylesheets that only specific locales load, keyed by locale.
+ *
+ * These CJK fonts are split into many files by unicode range, so each
+ * stylesheet is around 35KB gzipped, too large to load on every page.
+ *
+ * @return array[] {
+ *     @type string $handle The stylesheet handle.
+ *     @type string $path   The stylesheet path, relative to this directory.
+ * }
+ */
+function get_locale_stylesheets() {
+	return array(
+		'ja'    => array(
+			'handle' => 'wporg-global-fonts-noto-serif-jp',
+			'path'   => 'NotoSerif/NotoSerifJP/style.css',
+		),
+		'ko_KR' => array(
+			'handle' => 'wporg-global-fonts-noto-serif-kr',
+			'path'   => 'NotoSerif/NotoSerifKR/style.css',
+		),
+		'zh_CN' => array(
+			'handle' => 'wporg-global-fonts-noto-serif-sc',
+			'path'   => 'NotoSerif/NotoSerifSC/style.css',
+		),
+	);
 }
 
 /**
@@ -29,9 +71,32 @@ function get_font_stylesheet_url() {
 }
 
 /**
+ * Helper function to return valid subsets.
+ *
+ * Not all fonts have all subsets, but this list helps safelist the values.
+ */
+function get_valid_subsets() {
+	return array(
+		'arabic',
+		'arrows',
+		'cjk',
+		'cyrillic-ext',
+		'cyrillic',
+		'greek-ext',
+		'greek',
+		'latin-ext',
+		'latin',
+		'vietnamese',
+	);
+}
+
+/**
  * Filter the styles added by editor settings to inject the full URL to the font files.
  *
  * Once inlined in wp-admin, the relative URLs don't match the correct file paths.
+ *
+ * It also imports the stylesheets `wporg-global-fonts` depends on (the locale's
+ * Noto Serif stylesheet) by absolute URL, so the editor loads what the front end does.
  *
  * @param array $editor_settings Default editor settings.
  */
@@ -40,10 +105,24 @@ function relative_to_absolute_urls( $editor_settings ) {
 		return $editor_settings;
 	}
 
+	$imports = '';
+	$fonts   = wp_styles()->query( 'wporg-global-fonts' );
+	foreach ( $fonts ? $fonts->deps : array() as $handle ) {
+		$dependency = wp_styles()->query( $handle );
+		if ( $dependency ) {
+			$imports .= sprintf( "@import url(\"%s\");\n", esc_url_raw( add_query_arg( 'ver', $dependency->ver, $dependency->src ) ) );
+		}
+	}
+
 	foreach ( $editor_settings['styles'] as $i => $style ) {
+		if ( ! isset( $style['css'] ) ) {
+			continue;
+		}
 		if ( str_contains( $style['css'], './Inter' ) || str_contains( $style['css'], './EB-Garamond' ) ) {
 			$url = plugins_url( '', __FILE__ );
-			$style['css'] = str_replace( 'url(./', "url($url/", $style['css'] );
+			// `@import` must come before any other rule.
+			$style['css']                    = $imports . str_replace( 'url(./', "url($url/", $style['css'] );
+			$imports                         = ''; // Only import them once.
 			$editor_settings['styles'][ $i ] = $style;
 		}
 	}
@@ -70,8 +149,29 @@ function preload_font( $fonts, $subsets ) {
 		return false;
 	}
 
-	$fonts = explode( ',', $fonts );
+	$fonts   = explode( ',', $fonts );
 	$subsets = explode( ',', $subsets );
+
+	$valid_subsets = get_valid_subsets();
+	$subsets       = array_intersect( $subsets, $valid_subsets );
+	if ( empty( $subsets ) ) {
+		// No valid subsets, don't preload anything.
+		return;
+	}
+
+	// something-ext is found, check that the corresponding base subset exists.
+	// The -ext subset only has the extra characters, so the base font still needs to be loaded.
+	if ( false !== strpos( implode( ', ', $subsets ), '-ext' ) ) {
+		if ( in_array( 'latin-ext', $subsets, true ) && ! in_array( 'latin', $subsets, true ) ) {
+			$subsets[] = 'latin';
+		}
+		if ( in_array( 'greek-ext', $subsets, true ) && ! in_array( 'greek', $subsets, true ) ) {
+			$subsets[] = 'greek';
+		}
+		if ( in_array( 'cyrillic-ext', $subsets, true ) && ! in_array( 'cyrillic', $subsets, true ) ) {
+			$subsets[] = 'cyrillic';
+		}
+	}
 
 	$preload = $style->extra['preload'] ?? [];
 
@@ -79,7 +179,7 @@ function preload_font( $fonts, $subsets ) {
 		$new_preload = [
 			$font => $subsets,
 		];
-		$preload = array_merge_recursive( $preload, $new_preload );
+		$preload     = array_merge_recursive( $preload, $new_preload );
 	}
 
 	wp_style_add_data( 'wporg-global-fonts', 'preload', $preload );
@@ -132,15 +232,19 @@ function get_font_url( $font, $subset ) {
 	$lower_font   = strtolower( trim( $font ) );
 	$lower_subset = strtolower( trim( $subset ) );
 
-	$valid_subsets = array( 'arrows', 'cyrillic-ext', 'cyrillic', 'greek-ext', 'greek', 'latin-ext', 'latin', 'vietnamese' );
-	if ( ! in_array( $lower_subset, $valid_subsets ) ) {
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			trigger_error( sprintf( 'Requested font subset %s does not exist.', esc_html( $lower_subset ) ), E_USER_WARNING );
-		}
-		return false;
-	}
-
 	switch ( $lower_font ) {
+		case 'newsreader':
+			$font_folder    = 'Newsreader/';
+			$font_file_name = 'Newsreader-';
+			break;
+		case 'newsreader italic':
+			$font_folder    = 'Newsreader/';
+			$font_file_name = 'Newsreader-Italic-';
+			break;
+		case 'anton':
+			$font_folder    = 'Anton/';
+			$font_file_name = 'Anton-Regular-';
+			break;
 		case 'courier prime':
 			$font_folder    = 'CourierPrime/';
 			$font_file_name = 'CourierPrime-Regular-';
@@ -152,6 +256,10 @@ function get_font_url( $font, $subset ) {
 		case 'inter':
 			$font_folder    = 'Inter/';
 			$font_file_name = 'Inter-';
+			break;
+		case 'inter italic':
+			$font_folder    = 'Inter/';
+			$font_file_name = 'Inter-Italic-';
 			break;
 		case 'eb garamond':
 			$font_folder    = 'EB-Garamond/';
@@ -189,13 +297,34 @@ function get_font_url( $font, $subset ) {
 			$font_folder    = 'IBMPlexMono/';
 			$font_file_name = 'IBMPlexMono-BoldItalic-';
 			break;
+		case 'ibm plex sans':
+			$font_folder    = 'IBMPlexSans/';
+			$font_file_name = 'IBMPlexSans-Regular-';
+			break;
+		case 'ibm plex sans semibold':
+			$font_folder    = 'IBMPlexSans/';
+			$font_file_name = 'IBMPlexSans-SemiBold-';
+			break;
+		case 'noto serif jp':
+			$font_folder    = 'NotoSerif/';
+			$font_file_name = 'NotoSerifJP-';
+			break;
+		case 'noto serif kr':
+			$font_folder    = 'NotoSerif/';
+			$font_file_name = 'NotoSerifKR-';
+			break;
+		case 'noto serif sc':
+			$font_folder    = 'NotoSerif/';
+			$font_file_name = 'NotoSerifSC-';
+			break;
+		case 'noto kufi':
+			$font_folder    = 'Noto/';
+			$font_file_name = 'NotoKufi-';
+			break;
 	}
 
 	$filepath = $font_folder . $font_file_name . $lower_subset . '.woff2';
 	if ( ! file_exists( __DIR__ . '/' . $filepath ) ) {
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			trigger_error( sprintf( 'Requested font file %s does not exist.', esc_html( $filepath ) ), E_USER_WARNING );
-		}
 		return false;
 	}
 

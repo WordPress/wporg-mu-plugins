@@ -5,12 +5,24 @@
 	"title": "Sidebar Container",
 	"icon": "align-pull-right",
 	"category": "layout",
-	"description": "A sticky container to be used in 2-column layouts.",
+	"description": "A sticky container to be used in column layouts.",
 	"textdomain": "wporg",
-	"attributes": {},
+	"attributes": {
+		"hasBackToTop": {
+			"type": "boolean",
+			"default": true
+		},
+		"inlineBreakpoint": {
+			"type": "string",
+			"default": "1300px"
+		}
+	},
 	"supports": {
 		"inserter": false,
-		"__experimentalLayout": true
+		"__experimentalLayout": true,
+		"spacing": {
+			"margin": true
+		}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./editor-style.css",

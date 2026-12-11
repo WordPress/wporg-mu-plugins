@@ -5,12 +5,14 @@
 .wp-block-group.global-header {
 	& .global-header__desktop-get-wordpress,
 	& .global-header__mobile-get-wordpress a {
+		display: block;
 		background-color: var(--wp--preset--color--blueberry-1) !important; /* Override Gutenberg's !important */
 		color: var(--wp--preset--color--white) !important; /* Override the header color scheme */
 		padding: 10px 19px;
 		border-radius: 2px;
 		font-weight: 700;
 		font-size: var(--wp--preset--font-size--small);
+		line-height: 1.15;
 
 		&:hover {
 			cursor: pointer;
@@ -25,7 +27,7 @@
 		&:focus,
 		&:focus-visible,
 		&:focus-within {
-			outline: none;
+			outline: 1.5px solid transparent; /* Visible in forced-colors mode, where box-shadow is dropped. */
 			border-radius: 2px;
 			box-shadow: 0 0 0 1.5px var(--wp-global-header--link-color--active);
 		}
@@ -35,15 +37,10 @@
 	/* Desktop - `div` containing `a` */
 	& .global-header__desktop-get-wordpress-container {
 		display: none;
-		padding-left: var(--wp--style--block-gap);
+		padding: calc((var(--wp-global-header-height) - 36px) / 2) var(--wp--style--block-gap);
 
 		@media (--tablet) {
 			display: inline;
-		}
-
-		@media (--short-screen) {
-			padding-top: 18px;
-			padding-bottom: 18px;
 		}
 
 		& a:hover,
@@ -55,7 +52,8 @@
 	/* Mobile - `li` containing `a` */
 	& .wp-block-navigation__container .wp-block-navigation-item.global-header__mobile-get-wordpress {
 		margin-top: calc(var(--wp--style--block-gap) / 2);
-		margin-left: calc(var(--wp--style--block-gap) / 2);
+		margin-left: calc(var(--wp--style--block-gap) * 0.75);
+		width: auto; /* Not full width, or the margin pushes it past the menu edge. */
 
 		& a {
 			padding: 10px 19px;

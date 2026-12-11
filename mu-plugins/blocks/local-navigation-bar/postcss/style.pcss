@@ -1,0 +1,371 @@
+/* Set up the custom properties. These can be overridden by settings in theme.json. */
+:where(html) {
+	--wp--custom--local-navigation-bar--spacing--height: 60px;
+}
+
+:where(.wp-block-wporg-local-navigation-bar) {
+	background-color: var(--wp--preset--color--blueberry-1);
+	color: var(--wp--preset--color--white);
+
+	padding-right: var(--wp--preset--spacing--edge-space);
+	padding-left: var(--wp--preset--spacing--edge-space);
+
+	top: var(--wp-admin--admin-bar--height, 0);
+
+	/* Set this as a custom property so that it can be changed based on container background. */
+	--wp--custom--local-navigation-bar--focus--color: var(--wp--preset--color--white);
+	--wp--custom--local-navigation-bar--border--color: var(--wp--preset--color--white-opacity-15);
+	--wp--custom--local-navigation-bar--separator--color: var(--wp--preset--color--blueberry-3);
+
+	&:where(.has-background) {
+		--wp--custom--local-navigation-bar--focus--color: var(--wp--preset--color--charcoal-5);
+		--wp--custom--local-navigation-bar--border--color: var(--wp--preset--color--black-opacity-15);
+		--wp--custom--local-navigation-bar--separator--color: var(--wp--preset--color--charcoal-5);
+	}
+
+	&:where(.has-white-background-color) {
+		--wp--custom--local-navigation-bar--focus--color: var(--wp--preset--color--blueberry-1);
+		--wp--custom--local-navigation-bar--border--color: var(--wp--preset--color--black-opacity-15);
+		--wp--custom--local-navigation-bar--separator--color: var(--wp--preset--color--charcoal-5);
+	}
+
+	&:where(.has-charcoal-1-background-color),
+	&:where(.has-charcoal-2-background-color) {
+		--wp--custom--local-navigation-bar--focus--color: var(--wp--preset--color--blueberry-2);
+		--wp--custom--local-navigation-bar--separator--color: var(--wp--preset--color--charcoal-4);
+	}
+
+	&:where(.has-charcoal-2-background-color) {
+		--wp--custom--local-navigation-bar--border--color: var(--wp--preset--color--charcoal-1);
+	}
+
+	/* If a sticky element is next, it needs to account for the nav bar offset. */
+	& + :where(.wp-block-group.is-position-sticky) {
+		top: calc(var(--wp-admin--admin-bar--height, 0px) + var(--wp--custom--local-navigation-bar--spacing--height));
+	}
+}
+
+.wp-block-wporg-local-navigation-bar {
+	height: var(--wp--custom--local-navigation-bar--spacing--height);
+	margin-inline-start: calc(var(--wp--preset--spacing--10) / -2);
+
+	& a:where(:not(.wp-element-button)) {
+		padding: calc(var(--wp--preset--spacing--10) / 2);
+
+		&:focus-visible {
+			outline: none;
+			border-radius: 2px;
+			box-shadow: inset 0 0 0 1.5px var(--wp--custom--local-navigation-bar--focus--color);
+		}
+	}
+
+	&:not(.is-sticking) {
+		border-bottom: none !important;
+	}
+
+	@media (min-width: 890px) {
+		& .global-header__wporg-logo-mark {
+			position: absolute;
+			top: -5px;
+			left: 0;
+			opacity: 0;
+			padding: calc(var(--wp--custom--local-navigation-bar--spacing--height) / 2 - 15px) var(--wp--style--block-gap);
+			padding-left: calc(var(--wp--style--block-gap) + 5px);
+			transition: all 0.2s ease-in-out;
+			visibility: hidden;
+			box-sizing: content-box;
+			width: 30px;
+
+			& a {
+				display: block;
+				color: inherit;
+				padding: 0;
+			}
+
+			& svg {
+				fill: currentColor;
+				display: block;
+				height: auto;
+				width: 100%;
+			}
+		}
+
+		& .wporg-local-navigation-bar__show-on-scroll {
+			position: relative;
+			top: -5px;
+			opacity: 0;
+			transition: all 0.2s ease-in-out;
+			visibility: hidden;
+		}
+
+		& .wporg-local-navigation-bar__fade-in-scroll {
+			opacity: 0;
+			transition: all 0.2s ease-in-out;
+			visibility: hidden;
+		}
+
+		&.is-sticking {
+			& .global-header__wporg-logo-mark,
+			& .wporg-local-navigation-bar__show-on-scroll,
+			& .wporg-local-navigation-bar__fade-in-scroll {
+				opacity: 1;
+				top: 0;
+				visibility: visible;
+			}
+		}
+	}
+
+	/* Reset the sticky position on small screens. */
+	@media (max-width: 889px) {
+		position: relative !important;
+		top: 0 !important;
+
+		/* Needed for aligning the dropdown caret correctly. */
+		padding-right: 0;
+
+		/* Add right padding if the dropdown caret is not being displayed. */
+		& nav:not(.wporg-is-mobile-nav):not(.wporg-is-collapsed-nav) {
+			padding-right: var(--wp--preset--spacing--edge-space);
+		}
+
+		& .global-header__wporg-logo-mark {
+			display: none;
+		}
+
+		& + .wp-block-group.is-position-sticky {
+			position: static !important;
+			z-index: 0 !important;
+		}
+	}
+
+	&.is-style-brush-stroke {
+		position: sticky;
+		padding-bottom: 8px !important; /* Override element style */
+
+		&::before {
+			content: "";
+			min-height: var(--wp--custom--brush-stroke--spacing--height, 16px);
+			position: absolute;
+			top: 100%;
+			left: 0;
+			right: 0;
+			width: auto;
+			mask-image: url(../images/brush-stroke-mask.svg);
+			mask-repeat: no-repeat;
+			mask-size: cover;
+			mask-position: bottom right;
+			background-color: inherit;
+		}
+	}
+
+	& .wp-block-group {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		padding-block: 5px; /* Add space for the focus outline. */
+
+		> * {
+			white-space: nowrap;
+		}
+
+		& p {
+			position: relative;
+			margin-inline-start: var(--wp--preset--spacing--10);
+			padding-inline-start: var(--wp--preset--spacing--10);
+
+			&::before {
+				content: "\2022";
+				position: absolute;
+				inset-inline-start: -5px;
+				opacity: 0.4;
+			}
+
+			&:first-of-type {
+				margin-inline-start: 0;
+				padding-inline-start: 0;
+
+				&::before {
+					display: none;
+				}
+			}
+		}
+	}
+
+	@media ( max-width: 599px ) {
+		& .wp-block-group p:not(.wp-block-site-title) {
+			display: none;
+		}
+	}
+
+	/* Navigation. */
+	& .wp-block-navigation {
+		& .wp-block-navigation-submenu__toggle {
+			padding-block: calc(var(--wp--preset--spacing--10) / 2);
+			padding-inline-start: calc(var(--wp--preset--spacing--10) / 2);
+			padding-inline-end: calc(var(--wp--preset--spacing--10) / 2 + 1em);
+
+			&:focus-visible {
+				outline: none;
+				border-radius: 2px;
+				box-shadow: inset 0 0 0 1.5px var(--wp--custom--local-navigation-bar--focus--color);
+			}
+
+			& + .wp-block-navigation__submenu-icon {
+				margin-left: -1em;
+				width: 1em;
+			}
+		}
+
+		& .wp-block-navigation__submenu-container {
+			top: calc(100% + 10px) !important;
+			left: auto !important;
+			right: 0 !important;
+			padding: calc(var(--wp--preset--spacing--10) / 2) !important;
+
+			a:where(:not(.wp-element-button)):focus-visible {
+				box-shadow: inset 0 0 0 1.5px var(--wp--custom--local-navigation-bar--focus--color);
+			}
+		}
+
+		& .wp-block-navigation-item.has-separator {
+			position: relative;
+			margin-inline-start: calc(-0.5 * var(--wp--preset--spacing--10));
+			padding-inline-start: calc(1.5 * var(--wp--preset--spacing--10));
+
+			&::before {
+				content: "\2022";
+				inset-inline-start: -5px;
+				position: absolute;
+				color: var(--wp--custom--local-navigation-bar--separator--color);
+			}
+		}
+	}
+
+	& .wp-block-navigation.wporg-is-collapsed-nav,
+	& .wp-block-navigation.wporg-is-mobile-nav {
+
+		/* Remove padding from menu items with background color, which is used to color the modal background. */
+		&  ul.has-background {
+			padding: 0;
+		}
+
+		& .wp-block-navigation__responsive-container-open,
+		& .wp-block-navigation__responsive-container-close {
+			padding: 17px;
+
+			/* Add right padding to correctly align the dropdown caret. */
+			padding-right: calc(16px + var(--wp--custom--alignment--scroll-bar-width));
+
+			&:focus-visible {
+				outline: none;
+				border-radius: 2px;
+				box-shadow: inset 0 0 0 1.5px var(--wp--custom--local-navigation-bar--focus--color);
+			}
+		}
+
+		&  .wp-block-navigation__responsive-container-close {
+			margin-block-start: calc(var(--wp--custom--local-navigation-bar--spacing--height) * -1) !important;
+		}
+
+		& .wp-block-navigation__responsive-close,
+		& .wp-block-navigation__responsive-container-close,
+		& .wp-block-navigation__responsive-dialog {
+			background-color: inherit;
+		}
+
+		& .wp-block-navigation__responsive-container .wp-block-navigation__responsive-dialog {
+			margin-top: 0;
+		}
+
+		& .wp-block-navigation__container,
+		& .wp-block-navigation-item,
+		& .wp-block-navigation-item__content {
+			width: 100%;
+		}
+
+		& .wp-block-navigation__responsive-container {
+			top: calc(var(--wp--custom--local-navigation-bar--spacing--height) + var(--wp-global-header-offset)) !important;
+			min-width: 14rem;
+
+			/* Make the close button visible, even though it's pulled out of this frame. */
+			overflow: visible;
+
+			border-top: 1px solid var(--wp--custom--local-navigation-bar--border--color);
+
+			& .wp-block-navigation__responsive-container-content {
+				padding-block-start: calc(var(--wp--preset--spacing--10) / 2) !important;
+				padding-inline: var(--wp--preset--spacing--10) !important;
+				padding-block-end: calc(var(--wp--preset--spacing--10) / 2) !important;
+				overflow-y: scroll;
+				max-height: calc(100vh - var(--wp--custom--local-navigation-bar--spacing--height) - var(--wp-global-header-offset)) !important;
+			}
+
+			@media (min-width: 601px) {
+				position: absolute !important;
+				top: calc(var(--wp--custom--local-navigation-bar--spacing--height) - 1px) !important;
+				bottom: auto !important;
+				left: auto !important;
+				border-top: none;
+			}
+		}
+
+		& .wp-block-navigation__responsive-container-content {
+			gap: 0;
+
+			& .wp-block-navigation-item {
+				display: block;
+
+				& .wp-block-navigation-item__content {
+					margin: 0;
+					padding: var(--wp--preset--spacing--10);
+
+					&:focus-visible {
+						outline: none;
+						border-radius: 2px;
+						box-shadow: inset 0 0 0 1.5px var(--wp--custom--local-navigation-bar--focus--color);
+					}
+				}
+
+				&.has-separator {
+					margin-inline-start: 0;
+					margin-block-start: var(--wp--preset--spacing--10);
+					padding-inline-start: 0;
+					padding-block-start: var(--wp--preset--spacing--10);
+
+					&::before {
+						content: "";
+						inset: 0 calc(var(--wp--preset--spacing--10) * -1) auto;
+						height: 1px;
+						background-color: var(--wp--custom--local-navigation-bar--border--color);
+					}
+				}
+			}
+		}
+	}
+
+	& .wp-block-navigation.wporg-is-collapsed-nav {
+		display: none;
+	}
+
+	&.wporg-hide-page-title {
+		& .wp-block-group p:not(.wp-block-site-title) {
+			display: none;
+		}
+	}
+
+	&.wporg-show-collapsed-nav {
+		& .wp-block-navigation {
+			display: none;
+		}
+
+		& .wp-block-navigation.wporg-is-collapsed-nav {
+			display: block;
+		}
+	}
+}
+
+@media (min-width: 890px) {
+	html {
+		scroll-padding-top: calc(var(--wp--custom--local-navigation-bar--spacing--height, 0px) + var(--wp-admin--admin-bar--height, 0px));
+	}
+}

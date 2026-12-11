@@ -74,9 +74,9 @@ class Users_Controller extends \WP_REST_Users_Controller {
 
 	/**
 	 * Change the author link for posts to this endpoint.
-	 * 
+	 *
 	 * @param \WP_REST_Response $response Response object for the request.
-	 * 
+	 *
 	 * @return \WP_REST_Response Response object for the request.
 	 */
 	public function alter_post_author_link( $response ) {
@@ -101,9 +101,9 @@ class Users_Controller extends \WP_REST_Users_Controller {
 		// Add a link to our endpoint instead
 		$response->add_link(
 			'author',
-			rest_url( $this->namespace . '/' . $this->rest_base . '/' . urlencode( $user->user_nicename ) ),
+			rest_url( $this->namespace . '/' . $this->rest_base . '/' . rawurlencode( $user->user_nicename ) ),
 			array(
-				'embeddable' => true
+				'embeddable' => true,
 			)
 		);
 
@@ -137,9 +137,13 @@ class Users_Controller extends \WP_REST_Users_Controller {
 	/**
 	 * Get the user, if the slug is valid.
 	 *
-	 * @param string $slug Supplied slug.
+	 * The slug is normally a string from the route, but a query string such as `?slug[]=x` takes
+	 * precedence over it. Schema validation rejects that request, yet core's `rest_send_allow_header()`
+	 * still calls the permission callback with the raw value, so anything but a string is refused here.
 	 *
-	 * @return \WP_User|\WP_Error True if slug is valid, WP_Error otherwise.
+	 * @param mixed $slug Supplied slug.
+	 *
+	 * @return \WP_User|\WP_Error User object if slug is valid, WP_Error otherwise.
 	 */
 	protected function get_user_by_slug( $slug ) {
 		$error = new \WP_Error(
@@ -148,7 +152,7 @@ class Users_Controller extends \WP_REST_Users_Controller {
 			array( 'status' => 404 )
 		);
 
-		if ( mb_strlen( $slug ) > 50 || ! sanitize_title( $slug ) ) {
+		if ( ! is_string( $slug ) || mb_strlen( $slug ) > 50 || ! sanitize_title( $slug ) ) {
 			return $error;
 		}
 
@@ -240,7 +244,7 @@ class Users_Controller extends \WP_REST_Users_Controller {
 		$query_params = array_intersect_key( parent::get_collection_params(), $allowed_params );
 
 		if ( isset( $query_params['orderby']['enum'] ) ) {
-			$allowed_orderby = array( 'id', 'name', 'slug', 'include_slugs' );
+			$allowed_orderby                 = array( 'id', 'name', 'slug', 'include_slugs' );
 			$query_params['orderby']['enum'] = array_intersect( $query_params['orderby']['enum'], $allowed_orderby );
 		}
 
@@ -257,7 +261,7 @@ class Users_Controller extends \WP_REST_Users_Controller {
 	 * @return array Context parameter details.
 	 */
 	public function get_context_param( $args = array() ) {
-		$context = parent::get_context_param( $args );
+		$context          = parent::get_context_param( $args );
 		$allowed_contexts = array( 'view', 'embed' );
 
 		$context['enum'] = array_intersect( $context['enum'], $allowed_contexts );

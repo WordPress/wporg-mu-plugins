@@ -10,6 +10,7 @@
 namespace WordPressdotorg\MU_Plugins\Sidebar_Container_Block;
 
 use function WordPressdotorg\MU_Plugins\Helpers\register_assets_from_metadata;
+use function WordPressdotorg\MU_Plugins\Helpers\is_markdown_request;
 
 add_action( 'init', __NAMESPACE__ . '\init' );
 
@@ -32,22 +33,26 @@ function init() {
 /**
  * Render the block content.
  *
- * @param array    $attributes Block attributes.
- * @param string   $content    Block default content.
- * @param WP_Block $block      Block instance.
+ * @param array  $attributes Block attributes.
+ * @param string $content    Block default content.
  *
  * @return string Returns the block markup.
  */
-function render( $attributes, $content, $block ) {
-	$back_to_top = sprintf(
-		'<p class="has-small-font-size is-link-to-top"><a href="#wp--skip-link--target">%s</a></p>',
-		esc_html__( '↑ Back to top', 'wporg' )
-	);
-
+function render( $attributes, $content ) {
 	$wrapper_attributes = get_block_wrapper_attributes();
+	$inline_breakpoint  = $attributes['inlineBreakpoint'];
+	// The link is navigation chrome, so leave it out of the Markdown rendering.
+	$back_to_top = $attributes['hasBackToTop'] && ! is_markdown_request()
+		? sprintf(
+			'<p class="has-small-font-size is-link-to-top"><a href="#wp--skip-link--target"><span class="is-link-to-top__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" focusable="false"><path d="M12 20L12 5M17 10L12 5L7 10" /></svg></span>%s</a></p>',
+			esc_html__( 'Back to top', 'wporg' )
+		)
+		: '';
+
 	return sprintf(
-		'<div %1$s>%2$s%3$s</div>',
+		'<div %1$s data-breakpoint="%2$s">%3$s%4$s</div>',
 		$wrapper_attributes,
+		esc_attr( $inline_breakpoint ),
 		$content,
 		$back_to_top
 	);

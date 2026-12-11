@@ -40,7 +40,16 @@ function render( $attributes, $content, $block ) {
 		return '';
 	}
 
-	$post         = get_post( $block->context['postId'] );
+	// Core swaps preview content into the global post only (see _set_preview()).
+	$post = get_post();
+	if ( ! $post || (int) $block->context['postId'] !== $post->ID ) {
+		$post = get_post( $block->context['postId'] );
+	}
+
+	if ( ! $post ) {
+		return '';
+	}
+
 	$post_content = apply_filters( 'wporg_table_of_contents_post_content', get_the_content( null, false, $post ) );
 	$items        = get_headings( $post_content );
 	if ( ! $items ) {
@@ -55,32 +64,46 @@ function render( $attributes, $content, $block ) {
 	 */
 	$title = apply_filters( 'wporg_table_of_contents_heading', __( 'In this article', 'wporg' ), $post->ID );
 
-	$content = '<div class="wporg-table-of-contents__header">';
-	$content .= '<h2>' . esc_html( $title ) . '</h2>';
+	$content  = '<div class="wporg-table-of-contents__header">';
+	$content .= do_blocks(
+		'<!-- wp:heading {"style":{"typography":{"fontStyle":"normal","fontWeight":"400"},"spacing":{"margin":{"top":"0","bottom":"0"}}},"fontSize":"normal","fontFamily":"inter"} -->
+		<h2 class="wp-block-heading has-inter-font-family has-normal-font-size" style="margin-top:0;margin-bottom:0;font-style:normal;font-weight:400">' . esc_html( $title ) . '</h2>
+		<!-- /wp:heading -->'
+	);
 	$content .= '<button type="button" class="wporg-table-of-contents__toggle" aria-expanded="false">';
-	$content .= '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.005 10.555 12 16.014l-6.004-5.459 1.009-1.11L12 13.986l4.996-4.541 1.009 1.11Z" fill="#3858E9"/></svg>';
 	$content .= '<span class="screen-reader-text">' . esc_html__( 'Table of Contents', 'wporg' ) . '</span>';
 	$content .= '</button>';
 	$content .= '</div>';
 
-	$content .= '<ul style="display:none;" class="wporg-table-of-contents__list">';
+	$content .= '<ul class="wporg-table-of-contents__list">';
 
-	$last_item = false;
+	// Heading level of each open list item, by depth, so out-of-order headings can't close the root list.
+	$open_levels = array();
 
 	foreach ( $items as $item ) {
-		if ( $last_item ) {
-			if ( $last_item < $item['level'] ) {
-				$content .= "\n<ul>\n";
-			} elseif ( $last_item > $item['level'] ) {
-				$content .= "\n</ul></li>\n";
-			} else {
-				$content .= "</li>\n";
+		if ( $item['level'] > 3 ) {
+			continue;
+		}
+
+		if ( $open_levels && $item['level'] > end( $open_levels ) ) {
+			$content .= "\n<ul>\n";
+		} elseif ( $open_levels ) {
+			$content .= "</li>\n";
+			array_pop( $open_levels );
+
+			while ( $open_levels && $item['level'] <= end( $open_levels ) ) {
+				$content .= "</ul></li>\n";
+				array_pop( $open_levels );
 			}
 		}
 
-		$last_item = $item['level'];
+		$open_levels[] = $item['level'];
 
 		$content .= '<li><a href="#' . esc_attr( $item['id'] ) . '">' . wp_strip_all_tags( $item['title'] ) . '</a>';
+	}
+
+	if ( $open_levels ) {
+		$content .= '</li>' . str_repeat( "</ul></li>\n", count( $open_levels ) - 1 );
 	}
 
 	$content .= "</ul>\n";
@@ -88,7 +111,7 @@ function render( $attributes, $content, $block ) {
 	// Use the parsed headings & IDs to inject IDs into the post content.
 	add_filter(
 		'the_content',
-		function( $content ) use ( $items ) {
+		function ( $content ) use ( $items ) {
 			return inject_ids_into_headings( $content, $items );
 		},
 		5 // Run early, before special character handling, so the items match.
@@ -110,7 +133,7 @@ function render( $attributes, $content, $block ) {
  * @return array A list of heading objects.
  */
 function get_headings( $content ) {
-	$tag = 'h(?P<level>[1-4])';
+	$tag = 'h(?P<level>[1-6])';
 	preg_match_all( "/(?P<tag><{$tag}(?P<attrs>[^>]*)>)(?P<title>.*?)(<\/{$tag}>)/iJ", $content, $matches, PREG_SET_ORDER );
 
 	foreach ( $matches as $i => $item ) {
@@ -180,7 +203,7 @@ function get_id_for_item( $item, $used_ids ) {
 	$orig_id = $id;
 	while ( in_array( $id, $used_ids, true ) && $count < 50 ) {
 		$id = $orig_id . '-' . $count;
-		$count++;
+		++$count;
 	}
 
 	return $id;

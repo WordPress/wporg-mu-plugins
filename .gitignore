@@ -6,8 +6,7 @@ build
 **/node_modules
 **/vendor
 
-# Config files added by wporg-repo-tools.
-phpcs.xml.dist
-.stylelintrc
-.prettierrc.js
-.eslintrc.js
+output
+
+# End-to-end test results
+artifacts

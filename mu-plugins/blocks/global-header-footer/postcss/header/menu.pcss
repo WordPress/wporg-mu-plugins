@@ -1,4 +1,4 @@
-.wp-block-group.global-header .global-header__navigation {
+.wp-block-group.global-header > .global-header__navigation {
 	order: 3;
 
 	@media (--tablet) {
@@ -29,7 +29,8 @@
 		}
 
 		&:focus-visible {
-			outline: none;
+			outline: 1.5px solid transparent; /* Visible in forced-colors mode, where box-shadow is dropped. */
+			outline-offset: -1.5px;
 			border-radius: 2px;
 			box-shadow: inset 0 0 0 1.5px var(--wp-global-header--link-color--active);
 		}
@@ -37,7 +38,8 @@
 
 	& .wp-block-navigation__responsive-container-close {
 		&:focus-visible {
-			outline: none;
+			outline: 1.5px solid transparent; /* Visible in forced-colors mode, where box-shadow is dropped. */
+			outline-offset: -1.5px;
 			border-radius: 2px;
 			box-shadow: inset 0 0 0 1.5px var(--wp-global-header--link-color--active);
 		}
@@ -65,22 +67,19 @@
 				width: 100%;
 			}
 
-			& .wp-block-navigation__submenu-icon {
-				display: none;
-			}
-
 			& .wp-block-navigation__responsive-container-content {
 				padding-top: 2em;
-				padding-left: calc(var(--wp--style--block-gap) / 2);
-				padding-right: calc(var(--wp--style--block-gap) / 2);
+				padding-left: calc(var(--wp--style--block-gap) / 4);
+				padding-right: calc(var(--wp--style--block-gap) / 4);
 			}
 		}
 	}
 
 	& .wp-block-navigation__container {
 		padding: 0 0 var(--wp--custom--margin--vertical) 0;
-		row-gap: 0;
+		row-gap: calc(var(--wp--style--block-gap) / 4);
 		column-gap: 0;
+		font-size: inherit;
 		line-height: 24px;
 
 		@media (--tablet) {
@@ -91,6 +90,16 @@
 			}
 		}
 
+
+		@media (max-width: 889px) {
+			.wp-block-navigation-item,
+			.wp-block-navigation-item:not(.global-header__mobile-get-wordpress) a,
+			.wp-block-navigation-submenu__toggle,
+			.wp-block-navigation-submenu {
+				width: 100%;
+			}
+		}
+
 		& .wp-block-navigation-item {
 			&:hover,
 			&:focus-within {
@@ -98,20 +107,23 @@
 			}
 
 			&.current-menu-item:not(.global-header__get-wordpress) {
-				border-left: var(--active-menu-item-border-height) solid var(--wp-global-header--link-color--active);
-				margin-left: calc((var(--wp--style--block-gap) / 2) * -1);
-				padding-left: calc(var(--wp--style--block-gap) / 2 - var(--active-menu-item-border-height));
+
+				/* On the link, not the `li`, so hover backgrounds and open submenus don't hide or stretch it. Focus keeps its ring. */
+				@media (--mobile-only) {
+					& > a:not(:focus-visible),
+					& > button:not(:focus-visible) {
+						box-shadow: inset 1.5px 0 0 0 var(--wp-global-header--link-color--active);
+					}
+				}
 
 				@media (--tablet) {
-					margin-left: 0;
-					padding-left: 0;
 					border-bottom: var(--active-menu-item-border-height) solid var(--wp-global-header--link-color--active);
 					border-left: none;
 				}
 
 				& > a {
 					color: var(--wp-global-header--link-color--active);
-					font-weight: 700;
+					font-weight: 400;
 				}
 
 				& > button svg {
@@ -136,7 +148,6 @@
 			&:hover,
 			&:focus {
 				background-color: var(--wp-global-header--background-color--hover);
-				outline: none;
 			}
 
 			&:focus:not(:hover) {
@@ -144,16 +155,22 @@
 			}
 
 			&:focus-visible {
-				outline: none;
+				outline: 1.5px solid transparent; /* Visible in forced-colors mode, where box-shadow is dropped. */
+				outline-offset: -1.5px;
 				border-radius: 2px;
 				box-shadow: inset 0 0 0 1.5px var(--wp-global-header--link-color--active);
 			}
 
+			@media (--mobile-only) {
+				padding-left: calc(var(--wp--style--block-gap) * 0.75);
+				padding-right: calc(var(--wp--style--block-gap) * 0.75);
+			}
+
 			@media (--tablet) {
-				padding-bottom: calc(33px - var(--active-menu-item-border-height, 0px));
-				padding-top: 33px;
-				padding-left: calc(var(--wp--style--block-gap) / 2);
+				padding-top: calc((var(--wp-global-header-height) - 24px) / 2);
 				padding-right: calc(var(--wp--style--block-gap) / 2);
+				padding-bottom: calc((var(--wp-global-header-height) - 24px) / 2 - var(--active-menu-item-border-height, 0px));
+				padding-left: calc(var(--wp--style--block-gap) / 2);
 			}
 
 			@media (--short-screen) {
@@ -163,15 +180,35 @@
 		}
 
 		& .wp-block-navigation-submenu__toggle {
+			margin-bottom: calc(var(--wp--style--block-gap) / 4);
 
 			@media (--tablet) {
 				margin: 0;
-				padding-left: calc(var(--wp--style--block-gap) / 6);
 				padding-right: calc(var(--wp--style--block-gap) / 2);
 				height: 24px;
-				width: 12px;
 				box-sizing: content-box;
+
+				&::after {
+					content: "";
+					display: inline-block;
+					margin-left: 9px;
+					height: 10px;
+					width: 12px;
+					/* stylelint-disable-next-line function-url-quotes */
+					mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' aria-hidden='true' focusable='false'%3E%3Cpath d='M1.50002 4L6.00002 8L10.5 4' stroke='black' stroke-width='1.5'%3E%3C/path%3E%3C/svg%3E");
+					mask-repeat: no-repeat;
+					mask-position: center;
+					background-color: var(--wp-global-header--text-color);
+				}
 			}
+
+			@media (max-width: 889px) {
+				color: var(--wp-global-header--text-color--light);
+			}
+		}
+
+		& .wp-block-navigation__submenu-icon {
+			display: none;
 		}
 
 		& .wp-block-navigation-item.has-child a {
@@ -183,30 +220,25 @@
 	}
 
 	& .wp-block-navigation__container .wp-block-navigation__submenu-container {
-		font-size: 15px;
-		gap: 0.5em;
-		padding-top: calc(var(--wp--style--block-gap) / 2);
-		padding-bottom: calc(var(--wp--style--block-gap) / 2);
+		gap: calc(var(--wp--style--block-gap) / 4) 0;
+		padding: 0 0 0 var(--wp--style--block-gap);
 		border: none;
 		white-space: nowrap;
 
 		@media (--tablet) {
 			font-size: inherit;
 			gap: inherit;
-			padding-top: 0;
+			padding-left: 0;
+			padding-bottom: calc(var(--wp--style--block-gap) / 2);
 			left: 0;
 
 			& a:hover,
 			& a:focus {
 				text-decoration: underline;
 			}
-		}
 
-		& .wp-block-navigation-item a {
-			padding: calc(var(--wp--style--block-gap) / 4);
-
-			@media (--tablet) {
-				padding: calc(var(--wp--style--block-gap) / 2) var(--wp--style--block-gap);
+			& .wp-block-navigation-item a {
+				padding: calc(var(--wp--style--block-gap) / 2);
 			}
 		}
 	}
@@ -220,7 +252,12 @@
 				margin: 0;
 				padding-left: var(--wp--style--block-gap);
 				padding-right: var(--wp--style--block-gap);
+				color: inherit;
 			}
+		}
+
+		& .wp-block-navigation-submenu__toggle::after {
+			display: none;
 		}
 
 		& .global-header__overflow-item {
@@ -260,7 +297,6 @@
 			}
 		}
 
-		&:hover .wp-block-navigation__submenu-container,
 		& [aria-expanded="true"] ~ .wp-block-navigation__submenu-container,
 		& [aria-expanded="true"] ~ .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container {
 			visibility: visible;
@@ -274,16 +310,6 @@
 	& .wp-block-navigation-item {
 		padding-bottom: 0;
 	}
-
-	& .wp-block-navigation__submenu-icon {
-		margin-left: 0;
-		padding-right: 22px;
-
-		& svg {
-			fill: none;
-			stroke: currentcolor;
-		}
-	}
 }
 
 .global-header {
@@ -293,6 +319,7 @@
 
 	& .wp-block-navigation__responsive-container.is-menu-open {
 		top: calc(var(--wp-global-header-height, 0px) + var(--wp-admin--admin-bar--height, 0px));
+		transform: translateY(0); /* Anchors the fixed close button, which core's fade-in skips under reduced motion. */
 
 		@media (--tablet) {
 			position: absolute;
@@ -334,7 +361,7 @@
  * See https://github.com/WordPress/wporg-mu-plugins/issues/371/.
  */
 @media (--mobile-only) {
-	html.has-modal-open .global-header {
+	html.has-global-modal-open .global-header {
 		position: fixed;
 		z-index: 9999; /* Arbitrary z-index to be above any possible element on a page. */
 		left: 0;
