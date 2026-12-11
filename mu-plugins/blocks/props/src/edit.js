@@ -1,12 +1,7 @@
 /**
  * WordPress dependencies
  */
-import {
-	AlignmentControl,
-	BlockControls,
-	RichText,
-	useBlockProps,
-} from '@wordpress/block-editor';
+import { AlignmentControl, BlockControls, RichText, useBlockProps } from '@wordpress/block-editor';
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { content, align } = attributes;
@@ -30,9 +25,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				identifier="content"
 				tagName="p"
 				{ ...blockProps }
-				onChange={ ( newContent ) =>
-					setAttributes( { content: newContent } )
-				}
+				onChange={ ( newContent ) => setAttributes( { content: newContent } ) }
 				value={ content }
 			/>
 		</>
