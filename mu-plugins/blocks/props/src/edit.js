@@ -14,11 +14,7 @@ export default function Edit( { attributes, setAttributes } ) {
 			<BlockControls group="block">
 				<AlignmentControl
 					value={ align }
-					onChange={ ( newAlign ) =>
-						setAttributes( {
-							align: newAlign,
-						} )
-					}
+					onChange={ ( newAlign ) => setAttributes( { align: newAlign } ) }
 				/>
 			</BlockControls>
 			<RichText
