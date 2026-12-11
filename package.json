@@ -1,29 +1,63 @@
-"stylelint": {
-	"extends": "@wordpress/stylelint-config",
-	"rules": {
-		"max-line-length": null,
-		"no-duplicate-selectors": null,
-		"no-descending-specificity": null,
-		"rule-empty-line-before": [
-			"always-multi-line",
-			{
-				"except": [
-					"first-nested",
-					"after-single-line-comment"
-				]
-			}
-		],
-		"selector-class-pattern": null
+{
+	"name": "wporg-mu-plugins",
+	"version": "0.0.1",
+	"description": "Over time, this is intended to become the canonical source repository for all `mu-plugins` on the WordPress.org network. At the moment, it only includes a few.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/WordPress/wporg-mu-plugins.git"
+	},
+	"license": "GPL-2.0-or-later",
+	"private": true,
+	"bugs": {
+		"url": "https://github.com/WordPress/wporg-mu-plugins/issues"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.63.0",
+		"@wordpress/browserslist-config": "5.34.0",
+		"@wordpress/e2e-test-utils-playwright": "2.0.0",
+		"@wordpress/env": "11.15.0",
+		"@wordpress/scripts": "35.0.0",
+		"chalk": "4.1.2",
+		"cross-spawn": "7.0.3",
+		"cssnano": "6.0.3",
+		"node-watch": "0.7.4",
+		"postcss": "8.4.33",
+		"postcss-cli": "11.0.0",
+		"postcss-import": "16.0.0",
+		"postcss-preset-env": "9.3.0",
+		"resolve-bin": "1.0.1",
+		"rtlcss": "4.1.1",
+		"url-loader": "4.1.1"
+	},
+	"browserslist": [
+		"extends @wordpress/browserslist-config"
+	],
+	"scripts": {
+		"preinstall": "npx --yes only-allow npm",
+		"build": "NODE_ENV=production ./bin/build.js",
+		"build:dev": "NODE_ENV=development ./bin/build.js",
+		"font-subset": "./bin/font-subset.js",
+		"font-subset-cjk": "./bin/font-subset-cjk.js",
+		"prestart": "./bin/build.js",
+		"start": "NODE_ENV=development ./bin/watch.js",
+		"lint:css": "wp-scripts lint-style \"mu-plugins/**/*.pcss\"",
+		"lint:js": "wp-scripts lint-js \"mu-plugins/**/src/**/*.js\"",
+		"setup:tools": "npm install && composer install",
+		"update:tools": "composer update",
+		"wp-env": "wp-env",
+		"test:php": "wp-env run tests-cli --env-cwd=/var/www/html/ ./vendor/bin/phpunit",
+		"pretest:e2e": "playwright install chromium",
+		"test:e2e": "playwright test"
+	},
+	"rtlcssConfig": {},
+	"dependencies": {
+		"@googlemaps/markerclusterer": "^2.4.0",
+		"cn-font-split": "^7.2.9",
+		"fast-glob": "^3.3.2",
+		"folder-hash": "^4.0.4",
+		"google-map-react": "^2.2.1",
+		"locutus": "^2.0.16",
+		"lodash.debounce": "^4.0.8",
+		"lodash.throttle": "^4.1.1"
 	}
-},
-"dependencies": {
-	"@googlemaps/markerclusterer": "^2.4.0",
-	"cn-font-split": "^7.2.9",
-	"fast-glob": "^3.3.2",
-	"folder-hash": "^4.0.4",
-	"google-map-react": "^2.2.1",
-	"locutus": "^2.0.16",
-	"lodash.debounce": "^4.0.8",
-	"lodash.throttle": "^4.1.1"
-}
 }
