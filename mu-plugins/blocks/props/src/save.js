@@ -6,9 +6,7 @@ import { RichText, useBlockProps } from '@wordpress/block-editor';
 export default function save( { attributes } ) {
 	const { content, align } = attributes;
 
-	const className = classnames( {
-		[ `has-text-align-${ align }` ]: align,
-	} );
+	const className = align ? `has-text-align-${ align }` : '';
 
 	return (
 		<p { ...useBlockProps.save( { className } ) }>
