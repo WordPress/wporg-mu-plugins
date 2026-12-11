@@ -10,8 +10,8 @@ import {
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { content, align } = attributes;
-
-className: align ? `has-text-align-${ align }` : '',
+	const blockProps = useBlockProps( {
+		className: align ? `has-text-align-${ align }` : '',
 	} );
 
 	return (
