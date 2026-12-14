@@ -46,6 +46,7 @@
 		"update:tools": "composer update",
 		"wp-env": "wp-env",
 		"test:php": "wp-env run tests-cli --env-cwd=/var/www/html/ ./vendor/bin/phpunit",
+		"test:php:multisite": "wp-env run tests-cli --env-cwd=/var/www/html/ env WP_MULTISITE=1 ./vendor/bin/phpunit",
 		"pretest:e2e": "playwright install chromium",
 		"test:e2e": "playwright test"
 	},

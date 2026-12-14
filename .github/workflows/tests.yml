@@ -67,6 +67,10 @@ jobs:
             - name: Run PHP unit tests
               run: npm run test:php
 
+            # Blocks that read from other sites on the network only do so on multisite.
+            - name: Run PHP unit tests on multisite
+              run: npm run test:php:multisite
+
             - name: Install Playwright browser
               run: npx playwright install --with-deps chromium
 
