@@ -49,7 +49,7 @@ function render_block( $attributes ) {
 	 */
 	if ( should_switch_to_blog() && $blog_id ) {
 		$site = get_site( $blog_id );
-		if ( ! $site || 1 !== (int) $site->public || $site->archived || $site->deleted || $site->spam ) {
+		if ( ! $site || (int) $site->public < 0 || $site->archived || $site->deleted || $site->spam ) {
 			return '';
 		}
 		switch_to_blog( $blog_id );
