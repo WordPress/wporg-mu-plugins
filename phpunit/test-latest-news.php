@@ -118,4 +118,68 @@ class Test_Latest_News extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'href="' . esc_url( home_url( '?p=' . $post_id ) ) . '"', $output );
 	}
+
+	/**
+	 * Create another site on the network with one published post.
+	 *
+	 * @return int The new site's ID.
+	 */
+	private function create_site_with_news(): int {
+		$blog_id = self::factory()->blog->create();
+
+		switch_to_blog( $blog_id );
+		self::factory()->post->create( array( 'post_title' => 'News from another site' ) );
+		restore_current_blog();
+
+		return $blog_id;
+	}
+
+	/**
+	 * With a site ID, the block lists that site's posts.
+	 *
+	 * @group ms-required
+	 */
+	public function test_lists_posts_from_a_public_site(): void {
+		$this->skipWithoutMultisite();
+
+		$blog_id = $this->create_site_with_news();
+
+		$this->assertStringContainsString( 'News from another site', $this->render( array( 'blogId' => $blog_id ) ) );
+	}
+
+	/**
+	 * A site that visitors can't read never has its posts listed on other sites.
+	 *
+	 * @group ms-required
+	 * @dataProvider data_sites_closed_to_visitors
+	 *
+	 * @param array $site_fields    Site fields that close the site.
+	 * @param array $active_plugins Plugins active on the site.
+	 */
+	public function test_lists_nothing_from_a_site_closed_to_visitors( array $site_fields, array $active_plugins ): void {
+		$this->skipWithoutMultisite();
+
+		$blog_id = $this->create_site_with_news();
+		if ( $site_fields ) {
+			wp_update_site( $blog_id, $site_fields );
+		}
+		update_blog_option( $blog_id, 'active_plugins', $active_plugins );
+
+		$this->assertSame( '', $this->render( array( 'blogId' => $blog_id ) ) );
+	}
+
+	/**
+	 * The ways a site is closed to visitors.
+	 *
+	 * @return array[]
+	 */
+	public function data_sites_closed_to_visitors(): array {
+		return array(
+			'private'      => array( array( 'public' => -1 ), array() ),
+			'archived'     => array( array( 'archived' => 1 ), array() ),
+			'deleted'      => array( array( 'deleted' => 1 ), array() ),
+			'spam'         => array( array( 'spam' => 1 ), array() ),
+			'members only' => array( array(), array( 'subscribers-only.php' ) ),
+		);
+	}
 }

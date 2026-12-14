@@ -43,11 +43,13 @@ function render_block( $attributes ) {
 	/*
 	 * Fail closed on an unknown id: switching would re-point $wpdb at a missing table
 	 * prefix, and falling through would render the current site's posts as news.
+	 * A site that isn't available to visitors fails the same way.
 	 *
 	 * @todo Prevent switch if Rosetta, Rosetta should use local posts.
 	 */
 	if ( should_switch_to_blog() && $blog_id ) {
-		if ( ! get_site( $blog_id ) ) {
+		$site = get_site( $blog_id );
+		if ( ! $site || (int) $site->public < 0 || $site->archived || $site->deleted || $site->spam ) {
 			return '';
 		}
 		switch_to_blog( $blog_id );
@@ -56,6 +58,11 @@ function render_block( $attributes ) {
 
 	// finally guarantees restore; an unrestored switch leaks into the rest of the page's queries and capability checks.
 	try {
+		// Members-only sites are locked by a plugin, not by their visibility setting.
+		if ( $blog_switched && in_array( 'subscribers-only.php', (array) get_option( 'active_plugins', array() ), true ) ) {
+			return '';
+		}
+
 		$cache_key = 'wporg-latest-news-' . $attributes['perPage'];
 		if ( array( 'post' ) !== $post_types ) {
 			$cache_key .= '-' . implode( '-', $post_types );
