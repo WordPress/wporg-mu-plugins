@@ -88,11 +88,7 @@ function restrict_editor_previews( mixed $result, \WP_REST_Request $request, str
 		return $result;
 	}
 
-	return new \WP_Error(
-		'rest_forbidden',
-		__( 'Sorry, you are not allowed to do that.', 'wporg' ),
-		array( 'status' => 403 )
-	);
+	return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'wporg' ), array( 'status' => 403 ) );
 }
 
 /**
