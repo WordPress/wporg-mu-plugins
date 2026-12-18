@@ -54,15 +54,17 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Log in someone whose role lets them post forum replies, but not posts.
+	 * Log in someone whose role lets them post in the forums, but not write posts.
+	 *
+	 * @param string $forum_cap The forum posting capability the role holds.
 	 */
-	private function log_in_forum_poster(): void {
+	private function log_in_forum_poster( string $forum_cap = 'publish_replies' ): void {
 		add_role(
 			'forum_poster',
 			'Forum Poster',
 			array(
-				'read'            => true,
-				'publish_replies' => true,
+				'read'     => true,
+				$forum_cap => true,
 			)
 		);
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'forum_poster' ) ) );
@@ -159,9 +161,13 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 
 	/**
 	 * Someone who can post in the forums keeps embed previews, from known providers only.
+	 *
+	 * @dataProvider data_forum_posting_caps
+	 *
+	 * @param string $forum_cap The forum posting capability the role holds.
 	 */
-	public function test_offers_embeds_to_forum_posters(): void {
-		$this->log_in_forum_poster();
+	public function test_offers_embeds_to_forum_posters( string $forum_cap ): void {
+		$this->log_in_forum_poster( $forum_cap );
 		$post_id = self::factory()->post->create( array( 'post_title' => 'Embedded post' ) );
 
 		$request = new WP_REST_Request( 'GET', '/oembed/1.0/proxy' );
@@ -169,6 +175,18 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 
 		$this->assertSame( 200, rest_do_request( $request )->get_status() );
 		$this->assertFalse( $request['discover'] );
+	}
+
+	/**
+	 * Either forum posting capability on its own.
+	 *
+	 * @return array[]
+	 */
+	public function data_forum_posting_caps(): array {
+		return array(
+			'topics only'  => array( 'publish_topics' ),
+			'replies only' => array( 'publish_replies' ),
+		);
 	}
 
 	/**
