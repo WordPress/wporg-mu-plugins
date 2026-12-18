@@ -104,7 +104,11 @@ function api_init() {
 function add_favorite( $request ) {
 	$id       = intval( $request['id'] );
 	$settings = get_block_settings( $id );
-	$result   = call_user_func( $settings['add_callback'], $id, $request );
+	if ( ! $settings ) {
+		return new \WP_Error( 'favorite-not-supported', 'This item cannot be favorited.', array( 'status' => 404 ) );
+	}
+
+	$result = call_user_func( $settings['add_callback'], $id, $request );
 
 	if ( is_wp_error( $result ) ) {
 		return $result;
@@ -130,7 +134,11 @@ function add_favorite( $request ) {
 function delete_favorite( $request ) {
 	$id       = intval( $request['id'] );
 	$settings = get_block_settings( $id );
-	$result   = call_user_func( $settings['delete_callback'], $id, $request );
+	if ( ! $settings ) {
+		return new \WP_Error( 'favorite-not-supported', 'This item cannot be favorited.', array( 'status' => 404 ) );
+	}
+
+	$result = call_user_func( $settings['delete_callback'], $id, $request );
 
 	if ( is_wp_error( $result ) ) {
 		return $result;
