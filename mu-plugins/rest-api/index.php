@@ -84,9 +84,15 @@ function restrict_editor_previews( mixed $result, \WP_REST_Request $request, str
 	$is_preview = in_array( $route, array( '/wp-block-editor/v1/url-details', '/oembed/1.0/proxy' ), true )
 		|| ( str_starts_with( $route, '/wp/v2/block-renderer/' ) && 'core/rss' === $request['name'] );
 
-	// Not edit_posts: some sites grant post editing to any logged-in account on the fly.
-	if ( ! $is_preview || current_user_can( 'delete_posts' ) ) {
+	if ( ! $is_preview ) {
 		return $result;
+	}
+
+	// Not edit_posts: some sites grant post editing to any logged-in account on the fly.
+	foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type ) {
+		if ( current_user_can( $post_type->cap->delete_posts ) ) {
+			return $result;
+		}
 	}
 
 	return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'wporg' ), array( 'status' => 403 ) );

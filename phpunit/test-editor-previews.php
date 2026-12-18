@@ -138,6 +138,26 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A role that writes only a custom post type, like Learn's Lesson Plan Editor, keeps the previews.
+	 */
+	public function test_offers_previews_to_a_custom_post_type_role(): void {
+		register_post_type(
+			'lesson-plan',
+			array(
+				'show_in_rest'    => true,
+				'capability_type' => array( 'lesson_plan', 'lesson_plans' ),
+				'map_meta_cap'    => true,
+			)
+		);
+
+		$user = self::factory()->user->create_and_get( array( 'role' => '' ) );
+		$user->add_cap( 'delete_lesson_plans' );
+		wp_set_current_user( $user->ID );
+
+		$this->assertSame( 200, $this->request_embed_preview()->get_status() );
+	}
+
+	/**
 	 * A super admin keeps the previews on sites where they have no role.
 	 *
 	 * @group ms-required
