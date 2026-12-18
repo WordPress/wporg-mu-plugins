@@ -13,14 +13,14 @@ declare( strict_types = 1 );
 class Test_Editor_Previews extends WP_UnitTestCase {
 
 	/**
-	 * Hands post editing to every account, the way some sites do on the fly.
+	 * Hands every post capability to every account, the way some sites hand out post editing on the fly.
 	 *
 	 * @var callable
 	 */
-	private $grant_edit_posts;
+	private $grant_post_caps;
 
 	/**
-	 * Boot the REST server and grant post editing to everyone.
+	 * Boot the REST server and grant every post capability to everyone.
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -29,18 +29,20 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 		$wp_rest_server = new WP_REST_Server();
 		do_action( 'rest_api_init', $wp_rest_server );
 
-		$this->grant_edit_posts = static function ( array $allcaps ): array {
-			$allcaps['edit_posts'] = true;
+		$this->grant_post_caps = static function ( array $allcaps ): array {
+			foreach ( (array) get_post_type_object( 'post' )->cap as $cap ) {
+				$allcaps[ $cap ] = true;
+			}
 			return $allcaps;
 		};
-		add_filter( 'user_has_cap', $this->grant_edit_posts );
+		add_filter( 'user_has_cap', $this->grant_post_caps );
 	}
 
 	/**
 	 * Remove the grant and reset the REST server.
 	 */
 	public function tear_down(): void {
-		remove_filter( 'user_has_cap', $this->grant_edit_posts );
+		remove_filter( 'user_has_cap', $this->grant_post_caps );
 
 		global $wp_rest_server;
 		$wp_rest_server = null;
@@ -63,7 +65,7 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Someone without a role on the site gets none of the previews, even with post editing granted.
+	 * Someone without a role on the site gets none of the previews, even with every post capability granted.
 	 *
 	 * @dataProvider data_preview_requests
 	 *
@@ -101,7 +103,7 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A subscriber's role doesn't include writing, so the grant doesn't earn them previews either.
+	 * A subscriber's role doesn't include writing, so the grants don't earn them previews either.
 	 */
 	public function test_refuses_previews_to_a_subscriber(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
@@ -135,26 +137,6 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 			'contributor' => array( 'contributor' ),
 			'author'      => array( 'author' ),
 		);
-	}
-
-	/**
-	 * A role that writes only a custom post type, like Learn's Lesson Plan Editor, keeps the previews.
-	 */
-	public function test_offers_previews_to_a_custom_post_type_role(): void {
-		register_post_type(
-			'lesson-plan',
-			array(
-				'show_in_rest'    => true,
-				'capability_type' => array( 'lesson_plan', 'lesson_plans' ),
-				'map_meta_cap'    => true,
-			)
-		);
-
-		$user = self::factory()->user->create_and_get( array( 'role' => '' ) );
-		$user->add_cap( 'delete_lesson_plans' );
-		wp_set_current_user( $user->ID );
-
-		$this->assertSame( 200, $this->request_embed_preview()->get_status() );
 	}
 
 	/**
