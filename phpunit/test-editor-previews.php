@@ -91,7 +91,10 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 			'link preview'  => array( '/wp-block-editor/v1/url-details', array( 'url' => home_url( '/' ) ) ),
 			'feed preview'  => array(
 				'/wp/v2/block-renderer/core/rss',
-				array( 'attributes' => array( 'feedURL' => home_url( '/feed/' ) ) ),
+				array(
+					'context'    => 'edit',
+					'attributes' => array( 'feedURL' => home_url( '/feed/' ) ),
+				),
 			),
 			'embed preview' => array( '/oembed/1.0/proxy', array( 'url' => home_url( '/?p=1' ) ) ),
 		);
@@ -119,7 +122,7 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 		$response = $this->request_embed_preview();
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( 'Embedded post', $response->get_data()['title'] );
+		$this->assertSame( 'Embedded post', $response->get_data()->title );
 	}
 
 	/**
