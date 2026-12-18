@@ -158,12 +158,17 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Someone who can post in the forums keeps embed previews, which the forums offer to every poster.
+	 * Someone who can post in the forums keeps embed previews, from known providers only.
 	 */
 	public function test_offers_embeds_to_forum_posters(): void {
 		$this->log_in_forum_poster();
+		$post_id = self::factory()->post->create( array( 'post_title' => 'Embedded post' ) );
 
-		$this->assertSame( 200, $this->request_embed_preview()->get_status() );
+		$request = new WP_REST_Request( 'GET', '/oembed/1.0/proxy' );
+		$request->set_param( 'url', get_permalink( $post_id ) );
+
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
+		$this->assertFalse( $request['discover'] );
 	}
 
 	/**

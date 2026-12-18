@@ -88,12 +88,13 @@ function restrict_editor_previews( mixed $result, \WP_REST_Request $request, str
 		return $result;
 	}
 
-	// The support forums open embeds, with discovery off, to everyone who can post there.
+	// The support forums open embeds to everyone who can post there, but only from known providers.
 	if (
 		'/oembed/1.0/proxy' === $route
 		&& function_exists( 'bbp_current_user_can_publish_topics' )
 		&& ( bbp_current_user_can_publish_topics() || bbp_current_user_can_publish_replies() )
 	) {
+		$request['discover'] = false;
 		return $result;
 	}
 
