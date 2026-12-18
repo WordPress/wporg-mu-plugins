@@ -7,6 +7,8 @@
 
 declare( strict_types = 1 );
 
+require_once __DIR__ . '/bbpress-functions.php';
+
 /**
  * Checks that the previews answer only people with a writing role on the site.
  */
@@ -39,15 +41,31 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Remove the grant and reset the REST server.
+	 * Remove the grant and the forum role, and reset the REST server.
 	 */
 	public function tear_down(): void {
 		remove_filter( 'user_has_cap', $this->grant_post_caps );
+		remove_role( 'forum_poster' );
 
 		global $wp_rest_server;
 		$wp_rest_server = null;
 
 		parent::tear_down();
+	}
+
+	/**
+	 * Log in someone whose role lets them post forum replies, but not posts.
+	 */
+	private function log_in_forum_poster(): void {
+		add_role(
+			'forum_poster',
+			'Forum Poster',
+			array(
+				'read'            => true,
+				'publish_replies' => true,
+			)
+		);
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'forum_poster' ) ) );
 	}
 
 	/**
@@ -137,6 +155,41 @@ class Test_Editor_Previews extends WP_UnitTestCase {
 			'contributor' => array( 'contributor' ),
 			'author'      => array( 'author' ),
 		);
+	}
+
+	/**
+	 * Someone who can post in the forums keeps embed previews, which the forums offer to every poster.
+	 */
+	public function test_offers_embeds_to_forum_posters(): void {
+		$this->log_in_forum_poster();
+
+		$this->assertSame( 200, $this->request_embed_preview()->get_status() );
+	}
+
+	/**
+	 * Posting in the forums doesn't earn link or feed previews.
+	 *
+	 * @dataProvider data_link_and_feed_previews
+	 *
+	 * @param string $route  The preview route.
+	 * @param array  $params The request parameters.
+	 */
+	public function test_refuses_link_and_feed_previews_to_forum_posters( string $route, array $params ): void {
+		$this->log_in_forum_poster();
+
+		$request = new WP_REST_Request( 'GET', $route );
+		$request->set_query_params( $params );
+
+		$this->assertSame( 403, rest_do_request( $request )->get_status() );
+	}
+
+	/**
+	 * The link and feed preview requests.
+	 *
+	 * @return array[]
+	 */
+	public function data_link_and_feed_previews(): array {
+		return array_slice( $this->data_preview_requests(), 0, 2 );
 	}
 
 	/**

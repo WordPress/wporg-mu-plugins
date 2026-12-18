@@ -88,6 +88,15 @@ function restrict_editor_previews( mixed $result, \WP_REST_Request $request, str
 		return $result;
 	}
 
+	// The support forums open embeds, with discovery off, to everyone who can post there.
+	if (
+		'/oembed/1.0/proxy' === $route
+		&& function_exists( 'bbp_current_user_can_publish_topics' )
+		&& ( bbp_current_user_can_publish_topics() || bbp_current_user_can_publish_replies() )
+	) {
+		return $result;
+	}
+
 	return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'wporg' ), array( 'status' => 403 ) );
 }
 
