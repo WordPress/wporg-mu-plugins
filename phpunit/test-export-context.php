@@ -33,6 +33,9 @@ class Test_WPORG_Export_Context extends WP_UnitTestCase {
 
 		add_filter( 'wporg_export_context_post_types', array( $this, 'add_post_to_export' ) );
 
+		// A posts controller built by an earlier test caches its schema without the export context.
+		get_post_type_object( 'post' )->rest_controller = null;
+
 		/*
 		 * Boot the REST API so the plugin's own `initialize_rest_contexts()` loads the
 		 * Export_Context class and registers the `content_raw` field for `post`. The class
