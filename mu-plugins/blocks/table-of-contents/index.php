@@ -251,7 +251,15 @@ function inject_ids_into_headings( $content, $items ) {
 	if ( $replacements ) {
 		if ( count( array_unique( $matches ) ) !== count( $matches ) ) {
 			foreach ( $matches as $i => $match ) {
-				$content = preg_replace( '/' . preg_quote( $match, '/' ) . '/', $replacements[ $i ], $content, 1 );
+				// Return the replacement literally, rather than interpreting backreferences in its text.
+				$content = preg_replace_callback(
+					'/' . preg_quote( $match, '/' ) . '/',
+					function () use ( $replacements, $i ) {
+						return $replacements[ $i ];
+					},
+					$content,
+					1
+				);
 			}
 		} else {
 			$content = str_replace( $matches, $replacements, $content );
