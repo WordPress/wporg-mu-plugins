@@ -95,4 +95,36 @@ class Test_Table_Of_Contents extends WP_UnitTestCase {
 			preg_replace( '/>\s+</', '><', $matches[0] ?? '' )
 		);
 	}
+
+	/**
+	 * Repeated headings retain literal backreferences and have distinct, matching anchors.
+	 *
+	 * @dataProvider data_literal_heading_text
+	 * @param string $title The heading text.
+	 * @param string $id    The generated ID of the first heading.
+	 */
+	public function test_duplicate_headings_preserve_literal_text( string $title, string $id ): void {
+		$content = '<h2>' . $title . '</h2><h2>' . $title . '</h2>';
+		$items   = WordPressdotorg\MU_Plugins\Dynamic_ToC_Block\get_headings( $content );
+
+		$this->assertSame(
+			'<h2 id="' . $id . '" class="is-toc-heading" tabindex="-1" ><a href="#' . $id . '">' . $title . '</a></h2>' .
+			'<h2 id="' . $id . '-2" class="is-toc-heading" tabindex="-1" ><a href="#' . $id . '-2">' . $title . '</a></h2>',
+			WordPressdotorg\MU_Plugins\Dynamic_ToC_Block\inject_ids_into_headings( $content, $items )
+		);
+	}
+
+	/**
+	 * Data provider for test_duplicate_headings_preserve_literal_text().
+	 *
+	 * @return array[]
+	 */
+	public function data_literal_heading_text(): array {
+		return array(
+			'dollar backreference'    => array( 'Replacement $1', 'replacement-1' ),
+			'dollar zero'             => array( 'Match $0', 'match-0' ),
+			'backslash backreference' => array( 'Capture \1', 'capture-1' ),
+			'ordinary heading'        => array( 'Plain heading', 'plain-heading' ),
+		);
+	}
 }
